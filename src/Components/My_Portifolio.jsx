@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../Css/My_portifolio.css';
 import HomeHeroImage from '../assets/Images/HomeHero.png';
 import Image2 from '../assets/Images/Image18.jpg';
 import Resume from '../assets/Images/JagadeeshKotniResume.pdf';
-import Projectimg from '../assets/Images/projectimage.jpg';
+import SanchariScreenshot from '../assets/Images/project-screenshots/sanchari.png';
+import CreatorLearnScreenshot from '../assets/Images/project-screenshots/creatorlearn.png';
+import JobFinderScreenshot from '../assets/Images/project-screenshots/job-finder.png';
+import CurioScreenshot from '../assets/Images/project-screenshots/curio.png';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import emailjs from 'emailjs-com';
 
@@ -48,6 +51,12 @@ const My_Portfolio = () => {
   }, []);
 
   const form = useRef();
+  const [isDarkTheme, setIsDarkTheme] = useState(
+    () => window.localStorage.getItem('portfolio-theme') === 'dark'
+  );
+  const [activeProject, setActiveProject] = useState(0);
+  const [isCarouselHovered, setIsCarouselHovered] = useState(false);
+  const [isCarouselFocused, setIsCarouselFocused] = useState(false);
 
   const projects = [
     {
@@ -55,35 +64,119 @@ const My_Portfolio = () => {
       category: 'Travel & Hospitality',
       icon: 'fas fa-plane',
       title: 'Sanchari Travel Hub',
+      tagline: 'One platform for buses, rides, hotels and packages.',
       repoUrl: 'https://github.com/KotniJagadeesh20/sanchari-travel-platform.git',
+      image: SanchariScreenshot,
       imageAlt: 'Sanchari Travel Hub project preview',
-      tags: ['Spring Boot', 'Microservices', 'MySQL'],
+      tags: ['Spring Boot', 'React', 'TypeScript', 'JWT', 'Eureka', 'API Gateway', 'Resilience4j'],
       description:
-        'A full-stack travel marketplace that brings destination discovery, travel packages, bus booking, ride sharing, and creator-managed travel experiences into one platform.',
+        'Bus booking service in a travel platform built with Spring Boot microservices and a React frontend. Users can search routes, book, cancel and view their bookings in one place.',
+      details: {
+        description:
+          'Sanchari Travel Hub brings bus booking together with other travel services, letting travelers find routes and manage their bookings through one platform.',
+        features: [
+          'Search buses by source and destination, ignoring case and extra spaces',
+          'Book and cancel trips, with checks so users can only cancel their own bookings',
+          'Browse buses publicly; login is required only to book or cancel',
+          'My Bookings combines bus trips with the platform’s other booking types',
+        ],
+        sectionTitle: 'What I built',
+        backend:
+          'Built a Spring Boot bus-booking microservice with JWT security, registered with Eureka and accessed through an API Gateway. Added ownership checks for cancellations and route matching that ignores capitalization and extra spaces. Connected React and TypeScript screens to the real backend, replacing placeholder data. Built a gateway aggregator that calls bus, ride, hotel and package services in parallel, using Resilience4j timeouts and circuit breakers while returning partial results when a service is unavailable.',
+      },
     },
     {
       number: '02',
       category: 'EdTech & Creator Tools',
       icon: 'fas fa-book-open',
-      title: 'Learn Creator Kit',
-      repoUrl: 'https://github.com/KotniJagadeesh20/learner-creator-kit-baackend.git',
-      imageAlt: 'Learn Creator Kit project preview',
-      tags: ['Course marketplace', 'Social learning','AI Tutor'],
+      title: 'CreatorLearn (Learn Creator Kit)',
+      tagline: 'A multi-role course platform with a RAG-based AI tutor.',
+      repoUrl: 'https://github.com/KotniJagadeesh20/learner-creator-kit-backend.git',
+      image: CreatorLearnScreenshot,
+      imageAlt: 'CreatorLearn course platform project preview',
+      tags: ['Java', 'Spring Boot', 'PostgreSQL', 'pgvector', 'Spring AI', 'Spring Security', 'React', 'TypeScript', 'Docker', 'AWS'],
       description:
-        'A creator-driven learning platform where creators publish and monetize courses while learners discover content, enroll, track progress, and join community discussions.',
+        'A course platform where creators publish video courses, learners track their progress, and an AI tutor answers questions from the course content. Built as a modular Spring Boot monolith.',
+      details: {
+        description:
+          'CreatorLearn brings course creation, learner progress and an AI tutor together in one platform, with separate access for learners, creators and admins.',
+        features: [
+          'Three roles: learner, creator and admin, each with their own access',
+          'Course authoring with direct video upload to Cloudflare Stream',
+          'Progress tracking, with automatic course completion',
+          'AI tutor that answers questions using the course content (RAG)',
+          'Secure login with rotating refresh tokens',
+        ],
+        sectionTitle: 'What I built',
+        backend:
+          'Built a modular Spring Boot monolith with 8 backend modules. Implemented JWT authentication with rotating refresh tokens and role-based access control at route and service layers. Created the course-authoring pipeline with direct-to-Cloudflare-Stream video upload and progress tracking. Built a RAG tutor with Spring AI and pgvector, using OpenAI embeddings and Whisper transcription, with Anthropic Claude generating answers.',
+      },
     },
     {
       number: '03',
       category: 'Jobs & Recruitment',
       icon: 'fas fa-briefcase',
-      title: 'Job Finder Platform',
+      title: 'Job Alert System',
+      tagline: "Finds jobs that match your skills, so you don't scan listings by hand.",
       repoUrl: 'https://github.com/KotniJagadeesh20/Job-Finder.git',
-      imageAlt: 'Job Finder Platform project preview',
-      tags: ['Automated collection', 'Intelligent search'],
+      image: JobFinderScreenshot,
+      imageAlt: 'Job Alert System project preview',
+      tags: ['Python', 'FastAPI', 'Playwright', 'PostgreSQL', 'Gemini Embeddings', 'React', 'Vite'],
       description:
-        'A job aggregation application that collects opportunities from multiple sources and brings them into one searchable interface for faster discovery.',
+        "A self-hosted tool that collects job listings from several recruitment platforms, matches them to a candidate's skills with AI embeddings, and shows the results in a filterable web app.",
+      details: {
+        description:
+          'Job Alert System gathers job listings and uses semantic matching to surface relevant roles, so candidates can browse tailored results instead of scanning listings by hand.',
+        features: [
+          'Automatically collect job listings from multiple recruitment platforms',
+          'Semantically match your skills with job descriptions, not just keywords',
+          'Filter by location, experience, role and posting date',
+          'Normalize locations offline, so searches like “Hyderabad” and “Hyd” line up',
+        ],
+        sectionTitle: 'What I built',
+        backend:
+          'Built a Python job-collection pipeline with Playwright and a FastAPI service that cleans listings and stores them in PostgreSQL. Integrated Gemini embeddings to score how well each job matches a candidate’s skills. Added filters for location, experience, role and posting date, with offline location normalization that stores country and city separately. Built a React and Vite frontend to browse and filter matches.',
+      },
+    },
+    {
+      number: '04',
+      category: 'Creator Platform',
+      icon: 'fas fa-layer-group',
+      title: 'Curio',
+      tagline: 'Create. Organize. Publish. Discover.',
+      repoUrl: 'https://github.com/KotniJagadeesh20/Curio',
+      image: CurioScreenshot,
+      imageAlt: 'Curio creator publishing platform',
+      tags: ['Spring Boot', 'PostgreSQL', 'JDBC', 'Flyway'],
+      description:
+        'A creator-first platform for publishing knowledge and experiences. Creators organize content into collections, modules and pages, and share it on a public profile.',
+      details: {
+        description:
+          'Curio lets a creator build one public portfolio of everything they publish, instead of keeping notes in a private workspace. A creator can publish across topics such as tech, fitness, travel or recipes. Each collection has its own link, and visitors can browse everything from the creator’s profile. Pages are built from flexible content blocks, so creators can customize how each page looks.',
+        features: [
+          'Creator profile with a shareable public URL',
+          'Hierarchical content: pages inside modules, modules inside collections',
+          'Block-based page builder with more than 20 block types, including text, code, images, tables and embeds',
+          'Publish a collection, module or page to the profile, with version history and restore',
+          'Access control, so creators manage only their own content',
+        ],
+        backend:
+          'Spring Boot REST API for collections, modules, pages, profiles and versions, backed by PostgreSQL with plain-SQL data access (JDBC) and Flyway migrations. Session-based authentication validates the signed session cookie, with a CSRF Origin filter and ownership checks on every query. A content codec converts between the editor’s block model and stored page content, with size limits and validation. Handle and slug rules include reserved handles, handle history with redirects, and unique page slugs per collection. Integration tests with JUnit 5 against embedded PostgreSQL cover access control, publishing, public pages and schema constraints.',
+      },
     },
   ];
+
+  useEffect(() => {
+    if (isCarouselHovered || isCarouselFocused || projects.length < 2) {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setActiveProject((currentProject) => (currentProject + 1) % projects.length);
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isCarouselFocused, isCarouselHovered, projects.length]);
 
   const sendEmail = (e) => {
     e.preventDefault();
@@ -109,7 +202,7 @@ const My_Portfolio = () => {
   };
 
   return (
-    <div>
+    <div data-theme={isDarkTheme ? 'dark' : 'light'}>
       <div className="cursor-1"></div>
       <div className="cursor-2"></div>
       <button
@@ -135,9 +228,25 @@ const My_Portfolio = () => {
           <a href="#contact">Contact</a>
         </nav>
 
-        <a href={Resume} className="nav-resume" download>
-          Download Resume
-        </a>
+        <div className="header-actions">
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Switch to ${isDarkTheme ? 'light' : 'dark'} theme`}
+            aria-pressed={isDarkTheme}
+            title={`Switch to ${isDarkTheme ? 'light' : 'dark'} theme`}
+            onClick={() => {
+              const nextTheme = !isDarkTheme;
+              window.localStorage.setItem('portfolio-theme', nextTheme ? 'dark' : 'light');
+              setIsDarkTheme(nextTheme);
+            }}
+          >
+            <i className={`fas fa-${isDarkTheme ? 'sun' : 'moon'}`} aria-hidden="true"></i>
+          </button>
+          <a href={Resume} className="nav-resume" download>
+            Download Resume
+          </a>
+        </div>
       </header>
 
       {/* Home section */}
@@ -217,7 +326,7 @@ const My_Portfolio = () => {
       {/* About section */}
       <section className="about" id="about">
         <h1 className="heading">
-          about<span>me</span>
+          about <span>me</span>
         </h1>
         <div className="row-1">
           <div className="image">
@@ -241,12 +350,6 @@ const My_Portfolio = () => {
             <div className="box-container">
               <div className="box">
                 <p>
-                  <span>Age :</span> 24
-                </p>
-                <p>
-                  <span>Gender :</span> Male
-                </p>
-                <p>
                   <span>Language :</span> English, Telugu
                 </p>
                 <p>
@@ -255,13 +358,10 @@ const My_Portfolio = () => {
               </div>
               <div className="box">
                 <p>
-                  <span>Phone :</span> +91 6303094325
-                </p>
-                <p>
                   <span>Email :</span> jagadeeshkotni20@gmail.com
                 </p>
                 <p>
-                  <span>Country :</span> India
+                  <span>Location :</span> Hyderabad, India
                 </p>
               </div>
             </div>
@@ -275,23 +375,23 @@ const My_Portfolio = () => {
           </div>
         </div>
 
-        <h1 className="heading">
-          <span>My</span> Skills
-        </h1>
+      </section>
 
-        <div className="skills-container" id="skills">
-          <div className="skill-card">
-            <h3>Languages</h3>
-            <div className="skill-tags">
+      <section className="technical-skills-section" id="skills">
+        <h1 className="heading"><span>My</span> Skills</h1>
+        <div className="technical-skills-grid">
+          <article className="technical-skill-card">
+            <h2>Languages</h2>
+            <div className="technical-skill-tags">
               <span><i className="fas fa-mug-hot" aria-hidden="true"></i>Java</span>
               <span><i className="fas fa-database" aria-hidden="true"></i>SQL</span>
               <span><i className="fab fa-js" aria-hidden="true"></i>JavaScript</span>
             </div>
-          </div>
+          </article>
 
-          <div className="skill-card">
-            <h3>Backend</h3>
-            <div className="skill-tags">
+          <article className="technical-skill-card">
+            <h2>Backend</h2>
+            <div className="technical-skill-tags">
               <span><i className="fas fa-leaf" aria-hidden="true"></i>Spring Boot</span>
               <span><i className="fas fa-leaf" aria-hidden="true"></i>Spring MVC</span>
               <span><i className="fas fa-shield-alt" aria-hidden="true"></i>Spring Security</span>
@@ -301,28 +401,28 @@ const My_Portfolio = () => {
               <span><i className="fas fa-asterisk" aria-hidden="true"></i>JWT Authentication</span>
               <span><i className="fas fa-stream" aria-hidden="true"></i>Kafka</span>
             </div>
-          </div>
+          </article>
 
-          <div className="skill-card">
-            <h3>Database</h3>
-            <div className="skill-tags">
+          <article className="technical-skill-card">
+            <h2>Database</h2>
+            <div className="technical-skill-tags">
               <span><i className="fas fa-database" aria-hidden="true"></i>MySQL</span>
             </div>
-          </div>
+          </article>
 
-          <div className="skill-card">
-            <h3>Cloud &amp; DevOps</h3>
-            <div className="skill-tags">
+          <article className="technical-skill-card">
+            <h2>Cloud &amp; DevOps</h2>
+            <div className="technical-skill-tags">
               <span><i className="fab fa-aws" aria-hidden="true"></i>AWS</span>
               <span><i className="fab fa-docker" aria-hidden="true"></i>Docker</span>
               <span><i className="fab fa-git-alt" aria-hidden="true"></i>Git</span>
               <span><i className="fab fa-github" aria-hidden="true"></i>GitHub</span>
             </div>
-          </div>
+          </article>
 
-          <div className="skill-card">
-            <h3>Architecture &amp; Concepts</h3>
-            <div className="skill-tags">
+          <article className="technical-skill-card">
+            <h2>Architecture &amp; Concepts</h2>
+            <div className="technical-skill-tags">
               <span><i className="fas fa-cube" aria-hidden="true"></i>Microservices</span>
               <span><i className="fas fa-project-diagram" aria-hidden="true"></i>System Design</span>
               <span><i className="fas fa-layer-group" aria-hidden="true"></i>OOP</span>
@@ -331,17 +431,16 @@ const My_Portfolio = () => {
               <span><i className="fas fa-exclamation-triangle" aria-hidden="true"></i>Algorithms</span>
               <span><i className="fas fa-th-large" aria-hidden="true"></i>MVC Architecture</span>
             </div>
-          </div>
-          <div className="skill-card">
-            <h3>AI</h3>
-            <div className="skill-tags">
-              <span><i className="fas fa-brain" aria-hidden="true"></i>Rag</span>
-              <span><i className="fas fa-magic" aria-hidden="true"></i>Mcp</span>
-            </div>
-          </div>
-        </div>
+          </article>
 
-       
+          <article className="technical-skill-card">
+            <h2>AI</h2>
+            <div className="technical-skill-tags">
+              <span><i className="fas fa-brain" aria-hidden="true"></i>RAG</span>
+              <span><i className="fas fa-magic" aria-hidden="true"></i>MCP</span>
+            </div>
+          </article>
+        </div>
       </section>
 
       {/* Experience section */}
@@ -403,61 +502,62 @@ const My_Portfolio = () => {
         </div>
       </section>
 
-      {/* Services section */}
-      <section className="services" id="services">
-        <h1 className="heading">
-          <span>What</span> I Build
-        </h1>
-        <div className="box-container">
-          <div className="box">
-            <i className="fas fa-server"></i>
-            <h3>Backend Development</h3>
-            <p>
-              Developing scalable backend applications using Java, Spring Boot, Spring MVC, and
-              layered architecture with clean, maintainable code.
-            </p>
-          </div>
-          <div className="box">
-            <i className="fas fa-network-wired"></i>
-            <h3>REST API Development</h3>
-            <p>
-              Designing and developing secure RESTful APIs with proper validation, exception
-              handling, and seamless frontend-backend integration.
-            </p>
-          </div>
-          <div className="box">
-            <i className="fas fa-user-shield"></i>
-            <h3>Authentication &amp; Security</h3>
-            <p>
-              Implementing secure authentication and authorization using Spring Security, JWT,
-              role-based access control, and password encryption.
-            </p>
-          </div>
-          <div className="box">
-            <i className="fas fa-robot"></i>
-            <h3>AI Integrations (MCP &amp; RAG)</h3>
-            <p>
-              Building AI-powered applications using the Model Context Protocol (MCP) and
-              Retrieval-Augmented Generation (RAG) to connect intelligent assistants with external
-              tools and knowledge sources.
-            </p>
-          </div>
-          <div className="box">
-            <i className="fas fa-project-diagram"></i>
-            <h3>Microservices &amp; System Design</h3>
-            <p>
-              Learning and building distributed systems, scalable microservice architectures,
-              event-driven applications, and modern backend design patterns.
-            </p>
-          </div>
-          <div className="box">
-            <i className="fas fa-cloud"></i>
-            <h3>Cloud &amp; DevOps</h3>
-            <p>
-              Working with AWS, Docker, Git, GitHub, and CI/CD concepts to build, deploy, and
-              maintain modern cloud-ready applications.
-            </p>
-          </div>
+      <section className="skills-section" id="what-i-build">
+        <div className="portfolio-intro build-section-intro">
+          <p className="portfolio-kicker"><span></span> What I build <span></span></p>
+          <h1>Backends that power real products</h1>
+          <p className="portfolio-subtitle">
+            From secure REST APIs to AI integrations, here&apos;s where I put my skills to work.
+          </p>
+        </div>
+
+        <h1 className="heading skills-heading"><span>What</span> I build</h1>
+
+        <div className="skills-container">
+          <article className="skill-card skill-card-featured">
+            <i className="fas fa-server skill-card-icon" aria-hidden="true"></i>
+            <h3>Backend development</h3>
+            <p>Scalable, maintainable applications with a layered architecture.</p>
+            <div className="skill-tags">
+              <span>Java</span>
+              <span>Spring Boot</span>
+              <span>Spring MVC</span>
+            </div>
+          </article>
+
+          <article className="skill-card skill-card-featured">
+            <i className="fas fa-robot skill-card-icon" aria-hidden="true"></i>
+            <h3>AI integrations</h3>
+            <p>Assistants connected to external tools and knowledge sources.</p>
+            <div className="skill-tags">
+              <span>MCP</span>
+              <span>RAG</span>
+            </div>
+          </article>
+
+          <article className="skill-card">
+            <i className="fas fa-code skill-card-icon" aria-hidden="true"></i>
+            <h3>REST APIs</h3>
+            <p>Validation, exception handling and clean frontend integration.</p>
+          </article>
+
+          <article className="skill-card">
+            <i className="fas fa-shield-alt skill-card-icon" aria-hidden="true"></i>
+            <h3>Security</h3>
+            <p>Spring Security, JWT, role-based access and secure authentication.</p>
+          </article>
+
+          <article className="skill-card">
+            <i className="fas fa-project-diagram skill-card-icon" aria-hidden="true"></i>
+            <h3>System design</h3>
+            <p>Learning and building microservices and event-driven applications.</p>
+          </article>
+
+          <article className="skill-card">
+            <i className="fas fa-cloud skill-card-icon" aria-hidden="true"></i>
+            <h3>Cloud and DevOps</h3>
+            <p>AWS, Docker, Git and GitHub workflows.</p>
+          </article>
         </div>
       </section>
 
@@ -470,32 +570,25 @@ const My_Portfolio = () => {
           <div className="box">
             <div className="content">
               <i className="fas fa-graduation-cap education-icon" aria-hidden="true"></i>
-              <span>2016-2017</span>
-              <h3>Holy-cross English medium school</h3>
-              <h3>CGPA : 9.5</h3>
+              <span>2019-2023</span>
+              <h3>University College of Engineering, Narasaraopet</h3>
+              <h3>B.Tech - Electronics and Communication Engineering</h3>
+              <h3>CGPA : 6.75</h3>
             </div>
           </div>
           <div className="box">
             <div className="content">
               <i className="fas fa-graduation-cap education-icon" aria-hidden="true"></i>
               <span>2018-2019</span>
-              <h3>Gayatri Junior college</h3>
-              <h3>CGPA : 9.88</h3>
-            </div>
-          </div>
-          <div className="box">
-            <div className="content">
-              <i className="fas fa-graduation-cap education-icon" aria-hidden="true"></i>
-              <span>2019-2023</span>
-              <h3>University college of Engineering Narasaraopet</h3>
-              <h3>CGPA : 6.75</h3>
+              <h3>Gayatri Junior College</h3>
+              <h3>GPA : 9.88</h3>
             </div>
           </div>
         </div>
       </section>
 
       {/* Portfolio section */}
-      <section className="portifolio" id="portfolio">
+      <section className="portfolio" id="portfolio">
         <div className="portfolio-intro">
           <p className="portfolio-kicker"><span></span> Selected work <span></span></p>
           <h1>Projects that turn ideas into products</h1>
@@ -504,26 +597,85 @@ const My_Portfolio = () => {
             clean design and scalable technology.
           </p>
         </div>
-        <div className="portfolio-grid">
-          {projects.map((project) => (
-            <article className="project-card" key={project.title}>
-              <div className="project-image-wrap">
-                <span className="project-number">{project.number}<i></i></span>
-                <img src={Projectimg} alt={project.imageAlt} />
-              </div>
-              <div className="project-content">
-                <p className="project-category"><i className={project.icon}></i>{project.category}</p>
-                <h2>{project.title}</h2>
-                <p className="project-summary">{project.description}</p>
-                <div className="project-tags">
-                  {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
-                </div>
-                <a className="project-link" href={project.repoUrl} target="_blank" rel="noreferrer">
-                  <i className="fab fa-github"></i> View on GitHub
-                </a>
-              </div>
-            </article>
-          ))}
+        <div
+          className="portfolio-carousel"
+          role="region"
+          aria-label="Project carousel"
+          aria-roledescription="carousel"
+          onMouseEnter={() => setIsCarouselHovered(true)}
+          onMouseLeave={() => setIsCarouselHovered(false)}
+          onFocusCapture={() => setIsCarouselFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setIsCarouselFocused(false);
+            }
+          }}
+        >
+          <div className="portfolio-stage" aria-live="off">
+            {projects.map((project, index) => {
+              const isActive = index === activeProject;
+              const isPrevious = index === (activeProject - 1 + projects.length) % projects.length;
+              const isNext = index === (activeProject + 1) % projects.length;
+              const position = isActive
+                ? 'active'
+                : isPrevious
+                  ? 'previous'
+                  : isNext
+                    ? 'next'
+                    : 'hidden';
+
+              return (
+                <article
+                  className={`project-card is-${position}`}
+                  key={project.title}
+                  aria-label={`${project.title}, project ${index + 1} of ${projects.length}`}
+                  aria-hidden={!isActive}
+                  inert={!isActive}
+                >
+                  <div className="project-image-wrap">
+                    <span className="project-number">{project.number}<i></i></span>
+                    <img src={project.image} alt={project.imageAlt} />
+                  </div>
+                  <div className="project-content">
+                    <p className="project-category"><i className={project.icon}></i>{project.category}</p>
+                    <h2>{project.title}</h2>
+                    {project.tagline && <p className="project-tagline">{project.tagline}</p>}
+                    <p className="project-summary">{project.description}</p>
+                    <div className="project-tags">
+                      {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
+                    </div>
+                    {project.details && (
+                      <details className="project-details">
+                        <summary>Explore project details</summary>
+                        <p>{project.details.description}</p>
+                        <h3>Key features</h3>
+                        <ul>
+                          {project.details.features.map((feature) => <li key={feature}>{feature}</li>)}
+                        </ul>
+                        <h3>{project.details.sectionTitle || 'Backend'}</h3>
+                        <p>{project.details.backend}</p>
+                      </details>
+                    )}
+                    <a className="project-link" href={project.repoUrl} target="_blank" rel="noreferrer">
+                      <i className="fab fa-github"></i> View on GitHub
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="portfolio-pagination" aria-label="Choose a project">
+            {projects.map((project, index) => (
+              <button
+                className={`portfolio-dot${index === activeProject ? ' is-active' : ''}`}
+                key={project.title}
+                type="button"
+                aria-label={`Show ${project.title}`}
+                aria-pressed={index === activeProject}
+                onClick={() => setActiveProject(index)}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -537,19 +689,11 @@ const My_Portfolio = () => {
             <i className="fas fa-envelope"></i>
             <h3>My email</h3>
             <p>jagadeeshkotni20@gmail.com</p>
-            <p>jagadeeshkotni04@gmail.com</p>
-          </div>
-          <div className="icons">
-            <i className="fas fa-phone"></i>
-            <h3>My Phone</h3>
-            <p>+91 6303094325</p>
-            <p>+91 9347759066</p>
           </div>
           <div className="icons">
             <i className="fas fa-map-marker-alt"></i>
-            <h3>My address</h3>
-            <p>Madhapur, Hyderabad, Telangana, India</p>
-            <p>India</p>
+            <h3>My location</h3>
+            <p>Hyderabad, India</p>
           </div>
         </div>
 
@@ -558,17 +702,16 @@ const My_Portfolio = () => {
             <input type="text" placeholder="Subject" name="Subject" className="box" />
             <input type="text" placeholder="Name" name="Name" className="box" />
             <input type="email" placeholder="E-mail" name="Email" className="box" />
-            <input type="number" placeholder="Number" name="Number" className="box" />
             <textarea placeholder="message" name="Message" cols="30" rows="30"></textarea>
             <input type="submit" className="btn" value="Send Email" />
           </form>
           <iframe
   className="map"
-  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30449.884486918967!2d78.37104605226682!3d17.44843599072246!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9158f201b205%3A0x11bbe7be7792411b!2sMadhapur%2C%20Hyderabad%2C%20Telangana!5e0!3m2!1sen!2sin!4v1782556916109!5m2!1sen!2sin"
+  src="https://www.google.com/maps?q=Hyderabad,India&output=embed"
   allowFullScreen
   loading="lazy"
   referrerPolicy="strict-origin-when-cross-origin"
-  title="Madhapur, Hyderabad Location"
+  title="Hyderabad, India Location"
 ></iframe>
         </div>
       </section>
